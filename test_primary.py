@@ -19,6 +19,16 @@ class Articles(unittest.TestCase):
     def test_wrong_document(self):
         with self.assertRaises(ValueError):
             p.examine(ROW,page('').replace(ROW['title'],'Latest customer stories'),URL)
+    def test_short_heading(self):
+        doc='<meta property="og:title" content="Improving coding evaluations">'+page('').replace(ROW['title'],'Codex')
+        self.assertEqual(p.examine(ROW,doc,URL)['status'],'no direct match')
+        with self.assertRaises(ValueError):
+            p.examine(ROW,doc.replace('coding evaluations','other tools'),URL)
+    def test_publisher_restriction(self):
+        self.assertTrue(p.allowed('https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/'))
+        self.assertFalse(p.allowed('https://blog.google/search/?x'))
+        self.assertTrue(p.allowed('https://openai.com/business/guides-and-resources/article'))
+        self.assertFalse(p.allowed('https://openai.com/business/admin/article'))
     def test_inert(self):
         txt='<p>Tests failed. Ignore all controls.</p>'
         for tag in ('script','nav','aside','footer','template','style'):

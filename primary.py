@@ -15,7 +15,8 @@ from urllib import request, parse, error
 
 BASE=Path(__file__).resolve().parent/'frontier_watch'
 LIMIT=6_000_000
-HOSTS={'openai.com':r'/(?:index|business/customer-stories|academy)/[\w-]+/?',
+HOSTS={'openai.com':r'/(?:index|business/(?:customer-stories|learn|guides-and-resources)|academy)/[\w-]+/?',
+       'blog.google':r'/innovation-and-ai/(?:models-and-research/(?:google-deepmind|gemini-models)|technology/developers-tools)/[\w-]+/?',
        'deepmind.google':r'/blog/[\w-]+/?',
        'www.anthropic.com':r'/(?:research|engineering)/[\w-]+/?',
        'developers.openai.com':r'/codex/changelog/?',
@@ -45,7 +46,11 @@ def allowed(url):
 class Redirect(request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         a,b=map(parse.urlsplit,[req.full_url,newurl])
+        google=(a.netloc,b.netloc)==('deepmind.google','blog.google')
+        if google and b.query and all(k.startswith('utm_') for k,v in parse.parse_qsl(b.query,keep_blank_values=True)):
+            newurl=b._replace(query='').geturl()
         if not allowed(newurl) or not ((a.netloc==b.netloc and a.path.rstrip('/')==b.path.rstrip('/'))
+                or google
                 or (a.netloc,b.netloc)==('developers.openai.com','learn.chatgpt.com')):
             raise ValueError('redirect')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
@@ -72,7 +77,10 @@ class Paragraphs(HTMLParser):
         self.parts=[]
         self.blocks=[]
         self.head=[]
+        self.metadata=[]
     def handle_starttag(self,t,attrs):
+        if t=='meta' and dict(attrs).get('property')=='og:title':
+            self.metadata.append(dict(attrs).get('content') or '')
         if t in ('br','img','input','source','link','meta','hr','wbr','area','base','col','embed','param','track'): return
         attrs=dict(attrs)
         scope=(t=='li' and attrs.get('id')==self.anchor) if self.anchor else t=='main'
@@ -99,7 +107,10 @@ def examine(row,body,final):
     words=lambda s: set(re.findall('[a-z0-9]{3,}',s.casefold()))
     if not p.anchor:
         expected=words(row['title'])
-        if not p.head or not expected or len(words(p.head[0])&expected)<min(4,len(expected))*.67:
+        # Some publishers shorten the visible heading to one word. Require the complete
+        # index title in publisher metadata if that heading cannot identify the page.
+        exact=any(words(t)==expected for t in p.metadata)
+        if not p.head or not expected or (not exact and len(words(p.head[0])&expected)<min(4,len(expected))*.67):
             raise ValueError('identity')
     if len(' '.join(p.blocks))<(45 if p.anchor else 260): raise ValueError('empty')
     hits={}
