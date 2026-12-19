@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import probes
+import repair
 
 FEEDS = {
     'OpenAI': 'https://openai.com/news/rss.xml',
@@ -95,9 +96,12 @@ def parse(source,data):
             m = re.search(r'[A-Z][a-z]{2,8} \d{1,2}, 20\d\d',title)
             date = m[0] if m else None
         try:
-            date = parsedate_to_datetime(date).date().isoformat() if date else None
+            if date and source.startswith('Anthropic'):
+                date = datetime.strptime(date,'%b %d, %Y' if len(date.split()[0])==3 else '%B %d, %Y').date().isoformat()
+            else:
+                date = parsedate_to_datetime(date).date().isoformat() if date else None
         except (ValueError,TypeError):
-            pass
+            date = None
         summary = ' '.join(re.sub('<[^>]*>',' ',html.unescape(description)).split())
         plain = title+' '+summary
         topics = [name for name,pattern in TOPICS.items() if re.search(pattern,plain,re.I)]
@@ -237,12 +241,24 @@ def main(extra_checks=None):
     signals.sort(key=lambda i:(i['changed'],i['published'] or ''),reverse=True)
     sources = state['sources']
     reviews = json.loads((HERE/'reviews.json').read_text(encoding='utf-8'))
+    checks.update(repair.controls())
+    overlay,updated,assessments=repair.assess(signals,reviews,checks,sources)
+    audit=repair.validate(signals,overlay,reviews,updated,assessments,checks)
+    signals=sorted(overlay,key=lambda i:(i['changed'],i['published'] or ''),reverse=True)
+    reviews=updated
     reviewed,queue = triage(signals,reviews,checks)
+    held={(d['url'],d['digest']) for d in assessments if d['state']=='quarantine'}
+    for r in reviewed:
+        if (r['url'],r['digest']) in held:
+            r['status']='quarantine'
+    queue=[r for r in queue if (r['url'],r['digest']) not in held]
     report = dict(utc=stamp,sources=sources,changes=len(changes),changed_urls=changes,
+                  remediation=audit,
                   signals=signals,checks=checks,snapshot=hashes,warning=warning,reviewed=reviewed,
                   gaps=sum(x['status']=='gap' for x in checks.values()),model_calls=0)
     dump = lambda x: json.dumps(x,ensure_ascii=False,indent=2)
     write('queue.json',dump(dict(utc=stamp,review=queue,checks=checks,warning=warning,
+                                assessments=assessments,
                                 outages=[k for k,v in sources.items() if v['status']=='stale'])))
     write('report.json',dump(report))
     write('index.html',render(report))

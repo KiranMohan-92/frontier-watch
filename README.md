@@ -18,6 +18,14 @@ Open the latest run summary for source health, control decisions and paired benc
 | Is the comparison fair? | Match token limits and account for every attempt. | A one-token overrun or changed limit permits a gain claim. |
 | Can a better total erase a control failure? | Preserve every prior success and designated negative control. | A regressing change wins promotion. |
 
+## Automatic assessment and repair
+
+Each scan maps every matching index entry to behavior checks. Evaluation topics require coverage, provenance and paired comparisons. Autonomy requires budget and rollback checks. Efficiency requires missing-cost and matched-budget checks. The evidence bundle records each decision in `queue.json`. These mappings test known failure modes. A topic match cannot establish that a new paper's method works.
+
+The monitor can reconstruct a missing date from a review with the same URL and digest, or attach a missing check from a fixed registry after its control passes. Each scan starts from the original observations. Separate postconditions reject changes to evidence, existing dates or publication authority. A changed digest revokes the repair and a stale source or failing control quarantines the affected entry. Repeated applications count as maintenance only.
+
+The packet check prevents previous conclusions from entering the routing input. The claim check prevents an index match from becoming a verified claim. Neither establishes scientific validity. New methods, policy edits, publication and modifications to a verifier require separate review.
+
 ## Run it
 
 Use Python 3.11 or later with only its standard library.
