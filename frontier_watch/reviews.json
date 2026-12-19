@@ -1,0 +1,29 @@
+[
+  {
+    "url": "https://openai.com/index/human-oversight-of-ai-research",
+    "digest": "7dd8075a35eadc48513671bc73421e49205de63056ab171c66524779ba0d112b",
+    "published": "2026-12-18",
+    "decision": "Make consequential decisions visible",
+    "why": "A pass total hides which capability was lost. This report names the tested decision and the outcome that would refute it. The paired control holds a swapped failure. This does not measure human comprehension.",
+    "check": "paired",
+    "reuse": "Candidate skill for reviewing changes to evaluation criteria. Test whether a reviewer can reconstruct the decision on unrelated tasks first."
+  },
+  {
+    "url": "https://www.anthropic.com/research/components-of-agent-memory",
+    "digest": "10f7bb169ed1a098aba794e9cff9b4e523576b0ce169073c52b7827f556f8ab2",
+    "published": "2026-11-06",
+    "decision": "Keep only relevant evidence in model context",
+    "why": "Full transcripts consume context and can leak an earlier diagnosis. Use a short queue with source links and changed evidence. Test whether omissions reduce independent detection on matched tasks before claiming savings.",
+    "check": null,
+    "reuse": "Compare compact and full evidence packets on held-out reviews. No measured improvement yet."
+  },
+  {
+    "url": "https://deepmind.google/blog/introducing-alphaproof-code/",
+    "digest": "5813cc009f54f9f2efac9608c24248ddf6921202adbf3c6f96392a00db32ce94",
+    "published": "2026-11-10",
+    "decision": "Review the specification separately",
+    "why": "A correct proof of a weaker claim leaves the intended claim open. Freeze the expected observations outside the solver. The coverage test rejects dropped cases. It cannot certify that a human selected the right specification.",
+    "check": "coverage",
+    "reuse": "Candidate standalone evidence checker. Require an independent specification audit and reuse outside this project before recommending release."
+  }
+]

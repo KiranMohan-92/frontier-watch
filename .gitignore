@@ -1,0 +1,6 @@
+__pycache__/
+*.tmp
+frontier_watch/*.json
+!frontier_watch/reviews.json
+frontier_watch/*.jsonl
+frontier_watch/index.html
