@@ -26,12 +26,19 @@ The monitor can reconstruct a missing date from a review with the same URL and d
 
 The packet check prevents previous conclusions from entering the routing input. The claim check prevents an index match from becoming a verified claim. Neither establishes scientific validity. New methods, policy edits, publication and modifications to a verifier require separate review.
 
+## Primary evidence
+
+After the index checks pass, the scheduled reader inspects up to twelve new or expired articles per run. It accepts a small set of official paths, isolates changelog entries, ignores scripts and navigation, and stores fingerprints, paragraph locations and matching terms in `primary.json`. Changes to an index entry immediately invalidate the old association. Public article fingerprints expire after seven days. Transient errors remain visible for retry. A missing cache restarts discovery.
+
+The reader looks for a practice and a possible failure in the same paragraph. It separates qualified language, reported observations and mentions using fixed text patterns. A match is a screening lead for human or independent review. This rule can miss paraphrases or misread a reported result. A negative screen carries no claim about the absence of evidence. No article can run code, change policy, or approve publication. No personal contribution records enter this workflow.
+
 ## Run it
 
 Use Python 3.11 or later with only its standard library.
 
 - `python3 -I -B -S run.py --offline` runs the controls without fetching indexes.
 - `python3 -I -B -S run.py` also fetches OpenAI news, Codex releases, Anthropic engineering and research, and Google DeepMind news.
+- `python3 -I -B -S test_primary.py` tests the article reader without networking. Run `python3 -I -B -S primary.py` after a healthy scan to inspect a batch.
 - `python3 -I -B -S measure.py baseline.json trial.json` compares matched, independently graded local records. Keep real records outside this repository.
 
 The comparator requires the same tasks, difficulty, model, verifier, environment, integer budget_tokens and outcome definition. Each observation has an id, a boolean verified outcome and integer worker, retry, routing and verification token counts. Include failed attempts. See [the synthetic examples](test_measure.py). Missing accounting leaves efficiency unknown. A lost success or exceeded budget triggers a hold. A descriptive ratio alone cannot demonstrate generalization.

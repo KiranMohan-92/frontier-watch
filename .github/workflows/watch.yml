@@ -28,6 +28,17 @@ jobs:
             feed-v1-
       - name: Verify the policy and scan the public indexes
         run: python3 -I -B -S run.py
+      - name: Test article extraction with isolated fixtures
+        run: python3 -I -B -S test_primary.py
+      - name: Restore public article fingerprints
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: frontier_watch/primary.json
+          key: article-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            article-v1-
+      - name: Inspect a bounded batch of primary articles
+        run: python3 -I -B -S primary.py
       - name: Save short-lived evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -37,5 +48,6 @@ jobs:
           if-no-files-found: warn
           path: |
             frontier_watch/decision.json
+            frontier_watch/primary.json
             frontier_watch/queue.json
             frontier_watch/index.html
