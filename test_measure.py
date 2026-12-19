@@ -4,7 +4,7 @@ from measure import compare
 from frontier_watch import watch
 
 def trial(tokens=100, passed=True):
-    return dict(tasks=['one','two'],model='fixture',difficulty='test',verifier='frozen',
+    return dict(tasks=['one','two'],budget_tokens=2000,model='fixture',difficulty='test',verifier='frozen',
                 outcome_definition='test',environment='fixed',
                 observations=[dict(id=k,verified=passed,worker=tokens,retry=0,routing=0,
                                    verification=0) for k in ('one','two')])
@@ -26,6 +26,17 @@ class EvidenceTests(TestCase):
         before['observations'][0]['verified']=False
         after['observations'][1]['verified']=False
         self.assertEqual(compare(before,after)['status'],'hold')
+    def test_budget_binding(self):
+        self.assertEqual(compare(trial(),dict(trial(),budget_tokens=3000))['status'],'unknown')
+        self.assertEqual(compare(trial(),trial(1001))['status'],'hold')
+    def test_invalid_cohort(self):
+        for field in ('tasks','model','environment','outcome_definition','difficulty'):
+            changed=trial()
+            changed[field]=['two','other'] if field=='tasks' else 'mismatch'
+            self.assertEqual(compare(trial(),changed)['status'],'unknown')
+        changed=trial()
+        changed['observations'][0]['id']='two'
+        self.assertEqual(compare(trial(),changed)['status'],'unknown')
     def test_recovery(self):
         broken=({'status':'stale','error':'HTTP 503'},{})
         good=({'status':'ok'},{'item':'fixture'})

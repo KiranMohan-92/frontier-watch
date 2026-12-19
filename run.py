@@ -7,7 +7,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
-from measure import benchmark
+from measure import benchmark, compare
 from frontier_watch import watch, probes
 
 def checks():
@@ -15,16 +15,30 @@ def checks():
         ['checks.test_paired','test_policy','test_measure','frontier_watch.test_watch'])
     return unittest.TextTestRunner().run(suite)
 
+def budget_control():
+    from test_measure import trial
+    valid=compare(trial(),trial(50))
+    changed=compare(trial(),dict(trial(50),budget_tokens=2001))
+    overrun=trial(1000)
+    overrun['observations'][1]['retry']=1
+    passed=(valid.get('multiplier')==2 and changed['status']=='unknown'
+            and compare(trial(),overrun)['status']=='hold')
+    return dict(lab='OpenAI',reference='https://openai.com/index/trustworthy-third-party-evaluations-foundations/',
+                reason='Identical budgets are required. A one-token overrun must block comparison.',
+                status='pass' if passed else 'gap')
+
 def run():
     result=checks()
-    if not result.wasSuccessful() or result.testsRun<16:
+    if not result.wasSuccessful() or result.testsRun<18 or result.skipped:
         return 1
     bench=benchmark()
+    extra={'matched_budget':budget_control()}
     if '--offline' in sys.argv:
         hashes,counts,warning=probes.assess()
+        counts['matched_budget']=extra['matched_budget']['status']=='pass'
         print(json.dumps(dict(policy=bench,checks=counts,warning=warning),indent=2))
         return int(bool(warning) or not counts or not all(counts.values()))
-    status=watch.main()
+    status=watch.main(extra)
     report=json.loads((watch.HERE/'report.json').read_text(encoding='utf-8'))
     failed=[k for k,v in report['checks'].items() if v['status']!='pass']
     stale=[k for k,v in report['sources'].items() if v['status']=='stale']
@@ -33,6 +47,9 @@ def run():
     hold=bool(status or failed or stale or bench['cases']['regressions'])
     # Feed content stays in an inert data file and never enters runner commands or Markdown.
     decision=dict(utc=report['utc'],snapshot=report['snapshot'],tests=result.testsRun,
+                  commit=os.environ.get('GITHUB_SHA'),reviewed=report['reviewed'],
+                  unmeasured=['real token efficiency','external capability parity','independent replication',
+                              'human comprehension','long-horizon reliability','full-text claim validation'],
                   status='hold' if hold else 'controls passed',failed=failed,
                   source_outages=stale,automatic_recoveries=repaired,
                   changes=report['changes'],benchmark=bench,model_calls=0,
@@ -46,12 +63,15 @@ def run():
         row=report['sources'][k]
         lines.append(f"| {k} | {row['status']} | {row.get('count',0)} |")
     lines.extend(['','| Behavioral control | Result |','|---|---|'])
-    for k in probes.RULES:
+    for k in report['checks']:
         lines.append(f"| {k} | {report['checks'][k]['status']} |")
     for key in ('cases','held_out'):
         row=bench[key]
         lines.append(f"\n{key} · {row['baseline']}/{row['total']} baseline → {row['candidate']}/{row['total']} current")
-    lines.extend(['','Real outcomes per token and frontier parity are unmeasured.',
+    lines.extend(['','### Applicability review',''])
+    for item in report['reviewed']:
+        lines.append(f"- {item['decision']} · {item['status']} (local control only)")
+    lines.extend(['','Unmeasured · '+', '.join(decision['unmeasured']),
                   f"{len(queue['review'])} review leads in the evidence bundle. Titles are untrusted.",
                   'Recover transient errors once. Hold on unresolved failures or unknown checks.'])
     if repaired:

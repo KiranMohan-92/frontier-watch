@@ -42,7 +42,10 @@ def compare(left,right):
                     known=False
                 else:
                     total+=value
-        return fingerprint([sorted(ids),*group[1:]]),passed,total if known else None
+        cap = row.get('budget_tokens')
+        if type(cap) is not int or cap<1:
+            raise ValueError('missing budget')
+        return fingerprint([sorted(ids),*group[1:],cap]),passed,total if known else None
     try:
         base,a,t = audit(left)
         trial,b,u = audit(right)
@@ -52,6 +55,8 @@ def compare(left,right):
         return unknown('different evaluation conditions')
     if a-b:
         return dict(status='hold',lost=sorted(a-b),multiplier=None)
+    if any(v is not None and v>left['budget_tokens'] for v in (t,u)):
+        return dict(status='hold',reason='budget exceeded',multiplier=None)
     if not t or not u or not a:
         return unknown('incomplete accounting or zero baseline')
     ratio = (len(b)*t)/(len(a)*u)

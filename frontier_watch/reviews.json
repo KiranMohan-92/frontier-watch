@@ -1,5 +1,32 @@
 [
   {
+    "url": "https://openai.com/index/trustworthy-third-party-evaluations-foundations",
+    "digest": "bd37c29aa037d64c3f70d8fa45af2f398265e411f6ac4c8a25aac7f7ad0515e3",
+    "published": "2026-05-29",
+    "decision": "Match budgets before comparing outcomes",
+    "why": "Unlimited retries can change the result. Require identical positive token ceilings and withhold the ratio if either run breached its limit. An actual usage count alone cannot show what resources were available.",
+    "check": "matched_budget",
+    "reuse": "Exercise mismatched ceilings and a single-token overrun in a portable comparison tool."
+  },
+  {
+    "url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+    "digest": "4905a145625e8add9327c069ecf3631823ef5b93a8c07d9b6b2e60263309bc98",
+    "published": "2026-11-13",
+    "decision": "Separate observation from causal attribution",
+    "why": "A task change can explain a score change even if the policy is unchanged. Check matched IDs and settings. This does not control every confounder or establish safety in production.",
+    "check": "paired",
+    "reuse": "Add repeated, blinded trials before making a causal efficiency claim."
+  },
+  {
+    "url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+    "digest": "2713f71ad965b44d01fb7c3272bd3449fa74033082b2a43b6ced566ec67c5b95",
+    "published": "2026-12-01",
+    "decision": "Distinguish index identity from claim verification",
+    "why": "The stored digest covers index metadata. A paper can change while its index entry stays the same. A reviewer still needs to check each claim against primary evidence.",
+    "check": null,
+    "reuse": "A citation checker needs retained document versions and independently verified passages before it can support publication."
+  },
+  {
     "url": "https://openai.com/index/human-oversight-of-ai-research",
     "digest": "7dd8075a35eadc48513671bc73421e49205de63056ab171c66524779ba0d112b",
     "published": "2026-12-18",

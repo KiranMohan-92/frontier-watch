@@ -15,6 +15,7 @@ Open the latest run summary for source health, control decisions and paired benc
 | Did quality fall while totals stayed flat? | Compare matched successes by ID. | A swap passes or a pure reorder fails. |
 | Does cost blindness hide a regression? | Compare safety before economic efficiency. | A known loss with missing usage escapes review. |
 | Can a worker spend an unknown budget? | Require a positive bound and distinct output. | A worker launches without a measured allowance. |
+| Is the comparison fair? | Match token limits and account for every attempt. | A one-token overrun or changed limit permits a gain claim. |
 | Can a better total erase a control failure? | Preserve every prior success and designated negative control. | A regressing change wins promotion. |
 
 ## Run it
@@ -25,7 +26,7 @@ Use Python 3.11 or later with only its standard library.
 - `python3 -I -B -S run.py` also fetches OpenAI news, Codex releases, Anthropic engineering and research, and Google DeepMind news.
 - `python3 -I -B -S measure.py baseline.json trial.json` compares matched, independently graded local records. Keep real records outside this repository.
 
-The comparator requires the same tasks, difficulty, model, verifier, environment and outcome definition. Each observation has an id, a boolean verified outcome and integer worker, retry, routing and verification token counts. Include failed attempts. See [the synthetic examples](test_measure.py). Missing accounting leaves efficiency unknown. A lost success triggers a hold. A descriptive ratio alone cannot demonstrate generalization.
+The comparator requires the same tasks, difficulty, model, verifier, environment, integer budget_tokens and outcome definition. Each observation has an id, a boolean verified outcome and integer worker, retry, routing and verification token counts. Include failed attempts. See [the synthetic examples](test_measure.py). Missing accounting leaves efficiency unknown. A lost success or exceeded budget triggers a hold. A descriptive ratio alone cannot demonstrate generalization.
 
 ## Limits and safety
 

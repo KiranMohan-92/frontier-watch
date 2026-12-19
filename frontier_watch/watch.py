@@ -210,7 +210,7 @@ ul{{list-style:none;padding:0}}li{{border-top:1px solid #d6ddd9;padding:12px 0;o
 <section><h2>Recent leads</h2><small>Review the source before proposing a change. The first scan is a baseline.</small><ul>{links}</ul></section></main>
 <footer>Refresh to read the latest saved run. Times are UTC. A snapshot older than 12 hours may be stale.</footer></html>"""
 
-def main():
+def main(extra_checks=None):
     statefile = HERE/'state.json'
     state = json.loads(statefile.read_text(encoding='utf-8')) if statefile.exists() else {'sources':{},'records':{}}
     stamp = now()
@@ -231,6 +231,8 @@ def main():
     checks = {k:dict(lab=lab,reference=probes.SOURCES[lab],reason=reason,
                     status='unknown' if k not in results else 'pass' if results[k] else 'gap')
               for k,(lab,reason) in probes.RULES.items()}
+    if extra_checks:
+        checks.update(extra_checks)
     signals = [v for v in records.values() if v['topics'] and allowed(v['url'],v['source'])]
     signals.sort(key=lambda i:(i['changed'],i['published'] or ''),reverse=True)
     sources = state['sources']
